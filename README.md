@@ -6,11 +6,11 @@
 
 ## MVP / PoC
 
-- [ ] Herde mit 10 Alpakas (Boids), weicht dem Finger aus
-- [ ] Level mit Abgründen als Polygone
-- [ ] Schlüssel einsammeln öffnet das Tor
-- [ ] Ziel: mindestens 6 Alpakas durchbringen
-- [ ] 3 Levels
+- [x] Herde mit 10 Alpakas (Boids), weicht dem Finger aus
+- [x] Level mit Abgründen als Polygone
+- [x] Schlüssel einsammeln öffnet das Tor
+- [x] Ziel: mindestens 6 Alpakas durchbringen
+- [x] 3 Levels
 
 **Fertig, wenn** Level 1–3 sind spielbar, die Herde verhält sich glaubwürdig.
 
@@ -35,8 +35,8 @@ Den Inhalt von [`PROMPT.md`](PROMPT.md) in Claude, ChatGPT oder ein anderes Mode
 
 ## Log
 
-- Modell(e):
-- Aktive Prompting-Zeit:
-- Von Hand korrigiert:
-- Bester Prompt:
+- Modell(e): Vibe Code (mistral-large-4-0), umgesetzt auf Basis von PROMPT.md
+- Aktive Prompting-Zeit: 1 Session
+- Von Hand korrigiert: nein
+- Bester Prompt: PROMPT.md unverändert
 - Link: https://24times26.github.io/08-alpaka-treck/
