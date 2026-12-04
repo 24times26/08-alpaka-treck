@@ -2,285 +2,603 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Alpaka-Treck · Tür 8 · 24times26</title>
 <style>
-  :root { --bg:#0f172a; --fg:#e2e8f0; --mut:#94a3b8; --acc:#fbbf24; }
+  :root { --ink:#1a1a1a; --acc:#fbbf24; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--fg);
-    font-family:system-ui,-apple-system,"Segoe UI",sans-serif; touch-action:none; }
-  #app { position:fixed; inset:0; display:flex; flex-direction:column; }
-  canvas { flex:1; width:100%; height:100%; display:block; touch-action:none; }
-  #hud { position:absolute; top:10px; left:12px; right:12px; display:flex; justify-content:space-between; gap:8px; z-index:4; pointer-events:none; }
-  .pill { background:rgba(15,23,42,.78); border:1px solid rgba(148,163,184,.35); border-radius:999px;
-    padding:8px 14px; font-size:15px; font-weight:700; backdrop-filter:blur(6px); }
-  #overlay { position:absolute; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center;
-    justify-content:center; gap:14px; background:rgba(15,23,42,.93); padding:24px; text-align:center; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#bfe3f7;
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif; touch-action:none; user-select:none; -webkit-user-select:none; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  #hud { position:fixed; top:10px; left:12px; right:12px; display:flex; justify-content:space-between; gap:8px; z-index:4; pointer-events:none; }
+  .pill { background:#fff; border:3px solid var(--ink); border-radius:999px; padding:7px 14px; font-size:16px; font-weight:900;
+    box-shadow:3px 3px 0 var(--ink); }
+  #banner { position:fixed; top:64px; left:0; right:0; text-align:center; z-index:4; pointer-events:none; font-size:30px; font-weight:900;
+    color:#fff; -webkit-text-stroke:2px var(--ink); text-shadow:3px 3px 0 var(--ink); opacity:0; transition:opacity .3s; }
+  #stick { position:fixed; left:22px; bottom:26px; width:120px; height:120px; border-radius:50%; z-index:5;
+    background:rgba(255,255,255,.35); border:3px solid var(--ink); }
+  #knob { position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border-radius:50%;
+    background:#fff; border:3px solid var(--ink); box-shadow:2px 2px 0 var(--ink); }
+  #hint { position:fixed; bottom:8px; left:0; right:0; text-align:center; color:#1a1a1a; font-size:12.5px; font-weight:800; z-index:4; pointer-events:none; opacity:.75; }
+  #overlay { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    background:rgba(191,227,247,.96); padding:24px; text-align:center; }
   #overlay.hidden { display:none; }
-  #overlay .logo { font-size:70px; }
-  #overlay h1 { margin:0; font-size:28px; }
-  #overlay p { margin:0; max-width:34rem; line-height:1.55; color:var(--mut); }
-  button { font:inherit; font-weight:700; border:0; border-radius:16px; padding:15px 26px; font-size:18px;
-    background:var(--acc); color:#1f2937; cursor:pointer; }
-  button:active { transform:scale(.97); }
-  button.ghost { background:rgba(148,163,184,.18); color:var(--fg); border:1px solid rgba(148,163,184,.4); }
-</style>
-<style>
-:root { --bg:#112831; --fg:#fff9e9; --mut:#d5e7e9; --acc:#ffd17a; }
-#overlay { background:#112831eb; overflow:auto; justify-content:safe center; padding:max(24px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left)); }
-#overlay h1 { font-size:clamp(2rem,8vw,4.2rem); }
-#hud { top:max(10px,env(safe-area-inset-top)); left:max(10px,env(safe-area-inset-left)); right:max(10px,env(safe-area-inset-right)); flex-wrap:wrap; }
-.pill { background:#112831; padding:8px 11px; font-size:clamp(.77rem,3vw,1rem); }
-#app { touch-action:auto; }
-</style>
-<style>
-:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-button:where(:not([disabled])) { min-height: 44px; min-width: 44px; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+  #overlay .logo { font-size:72px; }
+  #overlay h1 { margin:0; font-size:30px; font-weight:900; -webkit-text-stroke:1.5px var(--ink); }
+  #overlay p { margin:0; max-width:36rem; line-height:1.55; font-weight:700; color:#1a1a1a; }
+  #overlay .score { font-size:34px; font-weight:900; }
+  button { font:inherit; font-weight:900; border:3px solid var(--ink); border-radius:16px; padding:15px 28px; font-size:19px;
+    background:var(--acc); color:var(--ink); cursor:pointer; box-shadow:4px 4px 0 var(--ink); }
+  button:active { transform:translate(2px,2px); box-shadow:2px 2px 0 var(--ink); }
 </style>
 </head>
 <body>
-<div id="app">
-  <canvas id="cv"></canvas>
-  <div id="hud">
-    <div class="pill" id="levelLabel">Level 1/3</div>
-    <div class="pill" id="herdLabel">🦙 10/10</div>
-    <div class="pill" id="keyLabel">🔑 0/1</div>
-  </div>
-  <div id="overlay">
-    <div class="logo">🦙</div>
-    <h1>Alpaka-Treck</h1>
-    <p id="ovText">Hüte die Herde über den Bergpass. Halte den Finger auf den Bildschirm, um die Alpakas vom Abgrund fernzuhalten. Sammle den Schlüssel, öffne das Tor und bringe mindestens 6 Alpakas ins Ziel. 3 Levels.</p>
-    <button id="startBtn">Los geht’s</button>
-  </div>
+<canvas id="cv"></canvas>
+<div id="hud">
+  <span class="pill" id="herd">🦙 10</span>
+  <span class="pill" id="dist">0 m</span>
+  <span class="pill" id="best">Best: –</span>
+</div>
+<div id="banner"></div>
+<div id="stick"><div id="knob"></div></div>
+<div id="hint">Joystick = Hirte bewegen · Puma/Kondor antippen = abwehren</div>
+<div id="overlay">
+  <div class="logo">🦙</div>
+  <h1>Alpaka-Treck</h1>
+  <p id="ovText">Der Treck zieht automatisch vorwärts. Steuere den Hirten mit dem Joystick und scheuche die Herde geschickt: Schluchten und Kakteen meiden, <b>Pumas und Kondore rechtzeitig antippen</b>, sonst schnappt sich einer ein Alpaka. Alpakas wandern durch die Seitenränder.</p>
+  <div class="score" id="ovScore"></div>
+  <button id="startBtn">Treck starten</button>
 </div>
 <script>
 (() => {
   const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-  const overlay = document.getElementById('overlay'), ovText = document.getElementById('ovText');
-  const levelLabel = document.getElementById('levelLabel'), herdLabel = document.getElementById('herdLabel'), keyLabel = document.getElementById('keyLabel');
-  const startBtn = document.getElementById('startBtn');
-  let W = 0, H = 0, dpr = 1, pointer = null, lastFrame = 0, accumulator = 0, nextLevel = 0;
-  let running = false, raf = 0, level = 0, alpacas = [], key = null, gate = null, finger = null;
-  const GOAL = { x: 0, y: 0, r: 46 };
+  const overlay = document.getElementById('overlay'), ovText = document.getElementById('ovText'), ovScore = document.getElementById('ovScore');
+  const startBtn = document.getElementById('startBtn'), herdEl = document.getElementById('herd'), distEl = document.getElementById('dist'), bestEl = document.getElementById('best');
+  const banner = document.getElementById('banner'), stick = document.getElementById('stick'), knob = document.getElementById('knob');
+  const BEST_KEY = 'alpakaTreckBestV2';
+  const INK = '#1a1a1a';
+  let W = 0, H = 0, dpr = 1;
 
-  // Level: Abgründe als Polygone, Start links, Tor + Ziel rechts
-  const LEVELS = [
-    { cliffs: [ { pts: [[0.32, 1], [0.40, 1], [0.44, 0.55], [0.36, 0.5]] } ],
-      key: { x: 0.62, y: 0.25 }, gate: { x: 0.88, y: 0.55, w: 26, h: 90 } },
-    { cliffs: [ { pts: [[0.25, 1], [0.33, 1], [0.37, 0.6], [0.30, 0.55]] },
-                 { pts: [[0.55, 0.45], [0.63, 0.45], [0.66, 1], [0.58, 1]] } ],
-      key: { x: 0.45, y: 0.2 }, gate: { x: 0.88, y: 0.3, w: 26, h: 90 } },
-    { cliffs: [ { pts: [[0.2, 1], [0.28, 1], [0.31, 0.65], [0.24, 0.6]] },
-                 { pts: [[0.45, 0.4], [0.52, 0.4], [0.55, 1], [0.48, 1]] },
-                 { pts: [[0.68, 1], [0.75, 1], [0.78, 0.55], [0.71, 0.5]] } ],
-      key: { x: 0.6, y: 0.18 }, gate: { x: 0.9, y: 0.6, w: 24, h: 90 } },
-  ];
+  // ---------- Comic-Sprites (einmalig vorgerendert) ----------
+  function outlined(draw, fill) {
+    const c = document.createElement('canvas'); c.width = c.height = 72;
+    const g = c.getContext('2d');
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    draw(g);
+    g.strokeStyle = INK; g.lineWidth = 4; g.stroke();
+    return c;
+  }
+  function alpacaSprite(dir) { // dir: 0=N 1=NE ... 7=NW ; -1 = stehend
+    return outlined(g => {
+      const cx = 36, cy = 38;
+      g.fillStyle = '#f7f1e3';
+      if (dir === -1) {
+        // stehend: frontal
+        legs(g, cx, cy + 16, 0);
+        g.beginPath(); g.ellipse(cx, cy + 4, 17, 15, 0, 0, 6.29); g.fill(); g.stroke();
+        g.beginPath(); g.arc(cx, cy - 12, 11, 0, 6.29); g.fill(); g.stroke();
+        ears(g, cx, cy - 12, 0);
+        face(g, cx, cy - 12, 0);
+      } else {
+        const a = dir * Math.PI / 4 - Math.PI / 2; // 0=N
+        const hx = cx + Math.cos(a) * 13, hy = cy + Math.sin(a) * 11;
+        legs(g, cx, cy + 6, a);
+        g.beginPath(); g.ellipse(cx, cy, 16, 13, a, 0, 6.29); g.fill(); g.stroke();
+        // Schal
+        g.fillStyle = ['#e2725b', '#5b8dd9', '#5fa860', '#d9a13b'][dir % 4];
+        g.beginPath(); g.ellipse(cx - Math.cos(a) * 4, cy - Math.sin(a) * 4 + 4, 8, 5, a, 0, 6.29); g.fill(); g.stroke();
+        g.beginPath(); g.arc(hx, hy, 10, 0, 6.29); g.fillStyle = '#f7f1e3'; g.fill(); g.stroke();
+        ears(g, hx, hy, a);
+        face(g, hx, hy, a);
+      }
+    });
+  }
+  function ears(g, x, y, a) {
+    g.fillStyle = '#f7f1e3';
+    for (const s of [-1, 1]) {
+      g.beginPath();
+      g.ellipse(x + Math.cos(a + s * 1.9) * 7, y + Math.sin(a + s * 1.9) * 7 - 3, 3.4, 6, a + s * 0.5, 0, 6.29);
+      g.fill(); g.stroke();
+    }
+  }
+  function face(g, x, y, a) {
+    g.fillStyle = INK;
+    for (const s of [-1, 1]) {
+      g.beginPath(); g.arc(x + Math.cos(a + s * 0.55) * 4.5 + Math.cos(a) * 2, y + Math.sin(a + s * 0.55) * 4 + Math.sin(a) * 2, 1.6, 0, 6.29); g.fill();
+    }
+    g.fillStyle = '#f2a7b3';
+    g.beginPath(); g.arc(x - Math.cos(a) * 2 + Math.cos(a + 1.57) * 5, y - Math.sin(a) * 2 + Math.sin(a + 1.57) * 5, 2.2, 0, 6.29); g.fill();
+    g.beginPath(); g.arc(x - Math.cos(a) * 2 - Math.cos(a + 1.57) * 5, y - Math.sin(a) * 2 - Math.sin(a + 1.57) * 5, 2.2, 0, 6.29); g.fill();
+  }
+  function legs(g, cx, cy, a) {
+    g.fillStyle = '#e8dfc9';
+    for (const [px, py] of [[-9, 8], [9, 8], [-9, 2], [9, 2]]) {
+      g.beginPath(); g.ellipse(cx + px, cy + py, 3.4, 5.5, 0, 0, 6.29); g.fill(); g.stroke();
+    }
+  }
+  function hirteSprite() {
+    return outlined(g => {
+      const cx = 36, cy = 38;
+      g.fillStyle = '#8b5e34';
+      g.beginPath(); g.ellipse(cx, cy + 8, 13, 14, 0, 0, 6.29); g.fill(); g.stroke(); // Poncho
+      g.fillStyle = '#f7f1e3';
+      g.beginPath(); g.arc(cx, cy - 12, 10, 0, 6.29); g.fill(); g.stroke(); // Kopf
+      g.fillStyle = '#6b4423';
+      g.beginPath(); g.ellipse(cx, cy - 19, 15, 6, 0, 0, 6.29); g.fill(); g.stroke(); // Hut
+      g.beginPath(); g.ellipse(cx, cy - 16, 9, 4, 0, 0, 6.29); g.fill(); g.stroke();
+      g.fillStyle = INK;
+      g.beginPath(); g.arc(cx - 3.5, cy - 12, 1.5, 0, 6.29); g.fill();
+      g.beginPath(); g.arc(cx + 3.5, cy - 12, 1.5, 0, 6.29); g.fill();
+      g.strokeStyle = INK; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(cx, cy - 20); g.lineTo(cx + 16, cy + 14); g.stroke(); // Stock
+      g.fillStyle = '#6b4423';
+      g.beginPath(); g.ellipse(cx - 6, cy + 21, 4, 6, 0, 0, 6.29); g.fill(); g.stroke();
+      g.beginPath(); g.ellipse(cx + 6, cy + 21, 4, 6, 0, 0, 6.29); g.fill(); g.stroke();
+    });
+  }
+  function pumaSprite() {
+    return outlined(g => {
+      const cx = 36, cy = 38;
+      g.fillStyle = '#e8a33d';
+      g.beginPath(); g.ellipse(cx, cy, 20, 12, 0, 0, 6.29); g.fill(); g.stroke();
+      g.beginPath(); g.arc(cx + 18, cy - 8, 9, 0, 6.29); g.fill(); g.stroke();
+      for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + 14, cy - 15 + s * 2); g.lineTo(cx + 17, cy - 21 + s * 2); g.lineTo(cx + 21, cy - 15 + s * 2); g.fill(); g.stroke(); }
+      g.strokeStyle = INK; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(cx - 18, cy - 4); g.quadraticCurveTo(cx - 30, cy - 12, cx - 28, cy + 4); g.stroke(); // Schwanz
+      g.fillStyle = INK;
+      g.beginPath(); g.arc(cx + 21, cy - 10, 1.6, 0, 6.29); g.fill();
+      g.beginPath(); g.arc(cx + 26, cy - 7, 1.4, 0, 6.29); g.fill();
+      g.fillStyle = '#c47f22';
+      for (const [dx, dy] of [[-6, -4], [0, 2], [-12, 2], [6, -6]]) { g.beginPath(); g.arc(cx + dx, cy + dy, 2, 0, 6.29); g.fill(); }
+    });
+  }
+  function condorSprite() {
+    return outlined(g => {
+      const cx = 36, cy = 36;
+      g.fillStyle = '#3a3a3a';
+      g.beginPath(); g.ellipse(cx, cy, 12, 8, 0, 0, 6.29); g.fill(); g.stroke();
+      // Flügel breit
+      g.beginPath(); g.moveTo(cx - 6, cy); g.quadraticCurveTo(cx - 26, cy - 10, cx - 32, cy - 2); g.quadraticCurveTo(cx - 24, cy + 4, cx - 6, cy + 3); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(cx + 6, cy); g.quadraticCurveTo(cx + 26, cy - 10, cx + 32, cy - 2); g.quadraticCurveTo(cx + 24, cy + 4, cx + 6, cy + 3); g.fill(); g.stroke();
+      g.fillStyle = '#fff';
+      g.beginPath(); g.arc(cx + 11, cy - 4, 5, 0, 6.29); g.fill(); g.stroke(); // weisser Kopf
+      g.fillStyle = '#e2b13c';
+      g.beginPath(); g.moveTo(cx + 15, cy - 4); g.lineTo(cx + 20, cy - 3); g.lineTo(cx + 15, cy - 1); g.fill(); g.stroke(); // Schnabel
+    });
+  }
+  function cactusSprite() {
+    return outlined(g => {
+      const cx = 36, cy = 40;
+      g.fillStyle = '#4e9a51';
+      g.beginPath(); g.roundRect(cx - 7, cy - 24, 14, 44, 7); g.fill(); g.stroke();
+      g.beginPath(); g.roundRect(cx - 20, cy - 12, 10, 20, 5); g.fill(); g.stroke();
+      g.beginPath(); g.roundRect(cx - 20, cy - 12, 20, 9, 4); g.fill(); g.stroke();
+      g.beginPath(); g.roundRect(cx + 10, cy - 18, 10, 22, 5); g.fill(); g.stroke();
+      g.beginPath(); g.roundRect(cx - 2, cy - 18, 20, 9, 4); g.fill(); g.stroke();
+      g.strokeStyle = '#dff0d8'; g.lineWidth = 2;
+      for (const [sx, sy] of [[-3, -18], [2, -8], [-3, 4], [-16, -6], [14, -10]]) { g.beginPath(); g.moveTo(sx + cx, sy + cy); g.lineTo(sx + cx + 2, sy + cy - 3); g.stroke(); }
+      g.fillStyle = '#e86a92';
+      g.beginPath(); g.arc(cx, cy - 26, 4, 0, 6.29); g.fill(); g.stroke();
+    });
+  }
+  // Berg-Panorama (Parallax, wiederholt sich)
+  function mountainLayer(scale, snow) {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 220;
+    const g = c.getContext('2d');
+    g.fillStyle = '#7fa8c9';
+    g.beginPath(); g.moveTo(0, 220);
+    let x = 0;
+    const rng = mulberry32(42 + scale * 100);
+    while (x < 1024) {
+      const w = 140 + rng() * 160, h = 90 + rng() * 110;
+      g.lineTo(x + w / 2, 220 - h); g.lineTo(x + w, 220); x += w;
+    }
+    g.closePath(); g.fill();
+    g.strokeStyle = INK; g.lineWidth = 4; g.lineJoin = 'round'; g.stroke();
+    if (snow) {
+      g.fillStyle = '#fff';
+      x = 0; const rng2 = mulberry32(7 + scale * 50);
+      while (x < 1024) {
+        const w = 140 + rng2() * 160, h = 90 + rng2() * 110, px = x + w / 2, py = 220 - h;
+        g.beginPath(); g.moveTo(px - w * 0.22, py + h * 0.34); g.lineTo(px, py); g.lineTo(px + w * 0.22, py + h * 0.34);
+        g.lineTo(px + w * 0.1, py + h * 0.26); g.lineTo(px, py + h * 0.4); g.lineTo(px - w * 0.1, py + h * 0.26);
+        g.closePath(); g.fill(); g.stroke();
+        x += w;
+      }
+    }
+    return c;
+  }
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  const SPR = {
+    alpaka: [-1, 0, 1, 2, 3, 4, 5, 6, 7].map(d => alpacaSprite(d)), // Index 0 = stehend, 1..8 = N..NW
+    hirte: hirteSprite(), puma: pumaSprite(), condor: condorSprite(), cactus: cactusSprite(),
+  };
+  const MTN_FAR = mountainLayer(0.3, false), MTN_NEAR = mountainLayer(1, true);
+  // Halbton-Punktmuster fürs Gras
+  const dots = document.createElement('canvas'); dots.width = dots.height = 14;
+  { const g = dots.getContext('2d'); g.fillStyle = 'rgba(26,26,26,.07)'; g.beginPath(); g.arc(4, 4, 1.8, 0, 6.29); g.fill(); }
+
+  // ---------- Spielzustand ----------
+  let running = false, raf = 0, last = 0;
+  let camY = 0, speed = 55, dist = 0, level = 1;
+  let alpakas = [], hirte = { x: 0, y: 0 }, pumas = [], condors = [], ravines = [], cacti = [], parts = [], floats = [];
+  let nextPuma = 0, nextCondor = 0, chunkGen = 0;
+  const CHUNK = 420;
+  const ALPACA_COLORS = ['#e2725b', '#5b8dd9', '#5fa860', '#d9a13b', '#b07fd9', '#4fb3bf', '#e2725b', '#8bc34a', '#f28bb4', '#ffb74d'];
 
   function resize() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    const oldW = W, oldH = H;
-    W = cv.clientWidth; H = cv.clientHeight;
-    if (gate && oldW && oldH) {
-      const sx = W / oldW, sy = H / oldH;
-      for (const point of [...alpacas, gate, key, GOAL]) { point.x *= sx; point.y *= sy; }
-      finger = null;
-    }
+    W = window.innerWidth; H = window.innerHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   window.addEventListener('resize', resize); resize();
 
-  function inCliff(x, y) {
-    x /= W; y /= H;
-    const cl = LEVELS[level].cliffs;
-    for (const c of cl) {
-      const pts = c.pts;
-      let inside = false;
-      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-        const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
-        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  function genChunk(ci) {
+    const rng = mulberry32(ci * 2654435761 ^ 0x9e3779b9);
+    const y0 = -ci * CHUNK - CHUNK; // worldY des Chunk-Endes (oben)
+    const y1 = -ci * CHUNK;
+    const lvl = 1 + Math.floor((-camY) / 3000);
+    if (rng() < Math.min(0.85, 0.45 + lvl * 0.08)) {
+      const cx = W * (0.2 + rng() * 0.6), cy = y0 + rng() * CHUNK * 0.7;
+      const rx = 55 + rng() * 70, ry = 60 + rng() * 80;
+      const pts = [];
+      const n = 9;
+      for (let i = 0; i < n; i++) {
+        const a = i / n * Math.PI * 2;
+        pts.push([cx + Math.cos(a) * rx * (0.8 + rng() * 0.4), cy + Math.sin(a) * ry * (0.8 + rng() * 0.4)]);
       }
-      if (inside) return true;
+      ravines.push({ pts, x: cx, y: cy, r: Math.max(rx, ry) });
     }
-    return false;
+    const nc = 1 + Math.floor(rng() * 3);
+    for (let i = 0; i < nc; i++) cacti.push({ x: W * (0.08 + rng() * 0.84), y: y0 + rng() * CHUNK, r: 15 });
+  }
+  function inPoly(x, y, pts) {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
   }
 
-  function startLevel(l) {
-    level = l;
-    const L = LEVELS[l];
-    finger = null; pointer = null; lastFrame = 0; accumulator = 0;
-    alpacas = [];
+  function start() {
+    camY = 0; speed = 55; dist = 0; level = 1;
+    alpakas = []; pumas = []; condors = []; ravines = []; cacti = []; parts = []; floats = [];
+    chunkGen = 0; nextPuma = 4000; nextCondor = 7000;
+    hirte = { x: W / 2, y: H * 0.72 };
     for (let i = 0; i < 10; i++) {
-      alpacas.push({
-        x: Math.max(15, W * (0.055 + Math.random() * 0.075)), y: H * (0.27 + Math.random() * 0.17),
-        vx: 0, vy: 0, r: 15, saved: false, lost: false, wob: Math.random() * 6.28
+      alpakas.push({
+        x: W / 2 + (Math.random() - 0.5) * 160, y: H * 0.6 + (Math.random() - 0.5) * 120 + i * 6,
+        vx: 0, vy: 0, dir: 4, stand: true, scarf: ALPACA_COLORS[i], lost: false
       });
     }
-    key = { x: L.key.x * W, y: L.key.y * H, got: false };
-    gate = { x: L.gate.x * W, y: L.gate.y * H, w: L.gate.w, h: L.gate.h, open: false };
-    GOAL.x = Math.min(W - 40, gate.x + 60); GOAL.y = gate.y + gate.h / 2;
-    levelLabel.textContent = 'Level ' + (l + 1) + '/3';
-    keyLabel.textContent = '🔑 0/1';
-    herdLabel.textContent = '🦙 10/10';
-    running = true;
+    for (let ci = 0; ci < Math.ceil((H + 600) / CHUNK) + 1; ci++) genChunk(ci);
+    chunkGen = Math.ceil((H + 600) / CHUNK) + 1;
+    running = true; last = performance.now();
+    overlay.classList.add('hidden');
     cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    showBanner('Level 1');
   }
 
-  function update() {
-    const L = LEVELS[level];
-    if (key && !key.got) {
-      for (const a of alpacas) {
-        if (!a.lost && Math.hypot(a.x - key.x, a.y - key.y) < a.r + 12) { key.got = true; gate.open = true; keyLabel.textContent = '🔑 Tor offen'; }
-      }
+  let bannerTimer = 0;
+  function showBanner(t) {
+    banner.textContent = t; banner.style.opacity = '1';
+    clearTimeout(bannerTimer); bannerTimer = setTimeout(() => banner.style.opacity = '0', 1600);
+  }
+
+  // ---------- Joystick & Angriffe ----------
+  const joy = { active: false, id: null, dx: 0, dy: 0 };
+  function stickCenter() { const r = stick.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  window.addEventListener('pointerdown', e => {
+    if (!running) return;
+    const sc = stickCenter();
+    if (Math.hypot(e.clientX - sc.x, e.clientY - sc.y) < 95) {
+      joy.active = true; joy.id = e.pointerId; joy.dx = 0; joy.dy = 0; moveKnob(e);
+    } else {
+      attack(e.clientX, e.clientY);
     }
-    for (const a of alpacas) {
-      if (a.lost || a.saved) continue;
-      // Boids: Kohäsion + Separation + Zielzug
-      let cx = 0, cy = 0, sepX = 0, sepY = 0, n = 0;
-      for (const b of alpacas) {
-        if (b === a || b.lost || b.saved) continue;
-        cx += b.x; cy += b.y; n++;
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < 34 && d > 0.01) { sepX += (a.x - b.x) / d; sepY += (a.y - b.y) / d; }
-      }
+  });
+  window.addEventListener('pointermove', e => { if (joy.active && e.pointerId === joy.id) moveKnob(e); });
+  window.addEventListener('pointerup', e => { if (e.pointerId === joy.id) { joy.active = false; joy.id = null; joy.dx = joy.dy = 0; knob.style.transform = 'translate(0,0)'; } });
+  window.addEventListener('pointercancel', e => { if (e.pointerId === joy.id) { joy.active = false; joy.id = null; joy.dx = joy.dy = 0; knob.style.transform = 'translate(0,0)'; } });
+  function moveKnob(e) {
+    const sc = stickCenter();
+    let dx = e.clientX - sc.x, dy = e.clientY - sc.y;
+    const len = Math.hypot(dx, dy), max = 42;
+    if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+    joy.dx = dx / max; joy.dy = dy / max;
+    knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+  }
+  function attack(x, y) {
+    // Bildschirm-Koordinaten → Welt-Koordinaten der Gefahren vergleichen
+    for (let i = condors.length - 1; i >= 0; i--) {
+      const c = condors[i];
+      if (Math.hypot(c.x - x, (c.y - camY) - y) < 40) return fend(c, 'condor');
+    }
+    for (let i = pumas.length - 1; i >= 0; i--) {
+      const p = pumas[i];
+      if (Math.hypot(p.x - x, (p.y - camY) - y) < 38) return fend(p, 'puma');
+    }
+  }
+  function fend(h, kind) {
+    h.state = 'flee'; h.fleeT = 0;
+    poof(h.x, h.y, kind === 'condor' ? '#fff' : '#e8a33d');
+    floats.push({ x: h.x, y: h.y - 24, t: 'Weg damit! 💨', life: 0 });
+  }
+  function poof(x, y, color) {
+    for (let i = 0; i < 12; i++) {
+      const a = Math.random() * 6.28, sp = 40 + Math.random() * 90;
+      parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, life: 0, max: 0.6, color });
+    }
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    speed = Math.min(150, speed + dt * 1.6);
+    camY -= speed * dt;
+    dist = Math.max(0, -camY / 10);
+    distEl.textContent = Math.floor(dist) + ' m';
+    const nl = 1 + Math.floor(dist / 300);
+    if (nl !== level) { level = nl; showBanner('Level ' + level); }
+
+    // neue Chunks generieren / alte aufräumen
+    while (chunkGen * -CHUNK > camY - 700) { genChunk(chunkGen); chunkGen++; }
+    ravines = ravines.filter(r => r.y - camY < H + 200);
+    cacti = cacti.filter(c => c.y - camY < H + 100);
+
+    // Hirte
+    hirte.x += joy.dx * 240 * dt;
+    hirte.y += joy.dy * 240 * dt;
+    hirte.x = Math.max(28, Math.min(W - 28, hirte.x));
+    hirte.y = Math.max(90, Math.min(H - 150, hirte.y));
+
+    // Herdenzentrum
+    let hx = 0, hy = 0, hn = 0;
+    for (const a of alpakas) { hx += a.x; hy += a.y; hn++; }
+    if (hn) { hx /= hn; hy /= hn; }
+
+    for (const a of alpakas) {
       let ax = 0, ay = 0;
-      if (n) { ax += (cx / n - a.x) * 0.0012; ay += (cy / n - a.y) * 0.0012; }
-      ax += sepX * 0.05; ay += sepY * 0.05;
-      // Ziel: durchs Tor
-      const tx = gate.open ? GOAL.x : key.x, ty = gate.open ? GOAL.y : key.y;
-      const dg = Math.hypot(tx - a.x, ty - a.y) || 1;
-      const pull = gate.open ? 0.045 : 0.018;
-      ax += (tx - a.x) / dg * pull; ay += (ty - a.y) / dg * pull;
-      // Finger abstossen
-      if (finger) {
-        const df = Math.hypot(a.x - finger.x, a.y - finger.y);
-        if (df < 110 && df > 0.01) { const f = (110 - df) / 110 * 0.55; ax += (a.x - finger.x) / df * f; ay += (a.y - finger.y) / df * f; }
+      // Vorwärtsdrang (Treck zieht weiter: Gleichgewicht ≈ Scroll-Speed)
+      ay -= speed * 0.11;
+      // Kohäsion
+      ax += (hx - a.x) * 0.0016; ay += (hy - a.y) * 0.0016;
+      // Separation + Flucht vor dem Hirten
+      for (const b of alpakas) {
+        if (b === a) continue;
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < 40 && d > 0.01) { ax += (a.x - b.x) / d * 0.09; ay += (a.y - b.y) / d * 0.09; }
       }
-      // Abgrund meiden
-      for (const c of L.cliffs) {
-        const pts = c.pts.map(p => [p[0] * W, p[1] * H]);
-        const ccx = pts.reduce((s, p) => s + p[0], 0) / pts.length, ccy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
-        const d = Math.hypot(a.x - ccx, a.y - ccy);
-        if (d < 130 && d > 0.01) { ax += (a.x - ccx) / d * 0.08; ay += (a.y - ccy) / d * 0.08; }
+      const dh = Math.hypot(a.x - hirte.x, a.y - hirte.y);
+      if (dh < 95 && dh > 0.01) { const f = (95 - dh) / 95; ax += (a.x - hirte.x) / dh * f * 0.55; ay += (a.y - hirte.y) / dh * f * 0.55; }
+      // Schluchten meiden
+      for (const r of ravines) {
+        const d = Math.hypot(a.x - r.x, a.y - (r.y));
+        if (d < r.r + 70) { ax += (a.x - r.x) / (d || 1) * 0.22; ay += (a.y - r.y) / (d || 1) * 0.22; }
       }
-      a.vx = (a.vx + ax) * 0.92; a.vy = (a.vy + ay) * 0.92;
-      const sp = Math.hypot(a.vx, a.vy), max = 1.6;
+      a.vx = (a.vx + ax * dt * 60) * 0.9; a.vy = (a.vy + ay * dt * 60) * 0.9;
+      const sp = Math.hypot(a.vx, a.vy), max = speed * 1.35;
       if (sp > max) { a.vx = a.vx / sp * max; a.vy = a.vy / sp * max; }
-      a.x += a.vx; a.y += a.vy;
-      a.wob += 0.08;
-      // Ränder
-      if (a.x < a.r) { a.x = a.r; a.vx *= -0.4; }
-      if (a.x > W - a.r) { a.x = W - a.r; a.vx *= -0.4; }
-      if (a.y < a.r) { a.y = a.r; a.vy *= -0.4; }
-      if (a.y > H - a.r) { a.y = H - a.r; a.vy *= -0.4; }
-      // Abgrund
-      if (inCliff(a.x, a.y)) { a.lost = true; }
-      // Ziel
-      if (!a.lost && gate.open && Math.hypot(a.x - GOAL.x, a.y - GOAL.y) < GOAL.r) { a.saved = true; }
+      a.x += a.vx * dt; a.y += a.vy * dt;
+      // Kakteen: anstossen = stehen bleiben
+      for (const c of cacti) {
+        const d = Math.hypot(a.x - c.x, a.y - c.y);
+        if (d < c.r + 14) {
+          const nx = (a.x - c.x) / (d || 1), ny = (a.y - c.y) / (d || 1);
+          a.x = c.x + nx * (c.r + 14); a.y = c.y + ny * (c.r + 14);
+          a.vx *= 0.2; a.vy *= 0.2;
+        }
+      }
+      // Seiten-Wrap
+      if (a.x < -20) a.x += W + 40; else if (a.x > W + 20) a.x -= W + 40;
+      // Oben raus → unten wieder rein (Treck geht weiter)
+      let sy = a.y - camY;
+      if (sy < -30) { a.y += H + 80; sy = a.y - camY; }
+      // Schlucht → fällt hinein
+      for (const r of ravines) { if (inPoly(a.x, a.y, r.pts)) { loseAlpaca(a, '💀 Schlucht!'); break; } }
+      // Richtung
+      const sp2 = Math.hypot(a.vx, a.vy);
+      a.stand = sp2 < 12;
+      if (!a.stand) {
+        const ang = Math.atan2(a.vy, a.vx); // screen: y down
+        let d = Math.round((ang + Math.PI / 2) / (Math.PI / 4)); // 0=N … screen-up
+        d = ((d % 8) + 8) % 8;
+        a.dir = d;
+      }
     }
-    const alive = alpacas.filter(a => !a.lost).length;
-    const saved = alpacas.filter(a => a.saved).length;
-    herdLabel.textContent = '🦙 ' + saved + ' gerettet';
-    if (saved >= 6) { levelClear(); return; }
-    if (alive < 6) fail('Zu viele Alpakas sind in den Abgrund gefallen. Versuch es nochmals!');
+    alpakas = alpakas.filter(a => !a.lost);
+    herdEl.textContent = '🦙 ' + alpakas.length;
+
+    // Gefahren spawnen
+    nextPuma -= dt * 1000; nextCondor -= dt * 1000;
+    const cap = Math.min(2 + level, 5);
+    if (nextPuma <= 0 && pumas.filter(p => p.state !== 'flee').length < cap) {
+      pumas.push({ x: Math.random() * W, y: camY - 120 - Math.random() * 200, state: 'chase', t: 0, vx: 0, vy: 0 });
+      nextPuma = Math.max(3500, 9000 - level * 700) * (0.7 + Math.random() * 0.6);
+    }
+    if (nextCondor <= 0 && condors.filter(c => c.state !== 'flee').length < Math.min(1 + Math.floor(level / 2), 3)) {
+      condors.push({ x: Math.random() * W, y: camY - 160 - Math.random() * 200, state: 'circle', t: 0, ang: Math.random() * 6.28, target: null });
+      nextCondor = Math.max(5000, 12000 - level * 900) * (0.7 + Math.random() * 0.6);
+    }
+
+    // Pumas
+    for (const p of pumas) {
+      p.t += dt;
+      const sp = p.state === 'flee' ? 260 : 70 + level * 6;
+      if (p.state === 'flee') { p.y -= sp * dt; p.x += Math.sin(p.t * 9) * 60 * dt; }
+      else if (alpakas.length) {
+        let best = null, bd = 1e9;
+        for (const a of alpakas) { const d = Math.hypot(a.x - p.x, a.y - p.y); if (d < bd) { bd = d; best = a; } }
+        if (best) {
+          const d = bd || 1;
+          p.vx = (best.x - p.x) / d * sp; p.vy = (best.y - p.y) / d * sp;
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.state === 'chase' && bd < 26) { p.state = 'grab'; p.t = 0; p.grabTarget = best; }
+        }
+      }
+      if (p.state === 'grab') {
+        if (p.t > 0.9) { const t = p.grabTarget; if (t && !t.lost) loseAlpaca(t, '🐆 Puma!'); p.state = 'flee'; }
+      }
+      p.x = Math.max(10, Math.min(W - 10, p.x));
+    }
+    pumas = pumas.filter(p => p.state !== 'flee' || p.y - camY > -300);
+
+    // Kondore
+    for (const c of condors) {
+      c.t += dt; c.ang += dt * 2.2;
+      if (c.state === 'flee') { c.y -= 300 * dt; }
+      else if (alpakas.length) {
+        if (!c.target || c.target.lost) { let best = null, bd = 1e9; for (const a of alpakas) { const d = Math.hypot(a.x - c.x, a.y - c.y); if (d < bd) { bd = d; best = a; } } c.target = best; }
+        const t = c.target;
+        if (c.state === 'circle') {
+          c.x = t.x + Math.cos(c.ang) * 46; c.y = t.y - 60 + Math.sin(c.ang) * 14;
+          if (c.t > 1.6) { c.state = 'dive'; }
+        } else if (c.state === 'dive') {
+          const d = Math.hypot(t.x - c.x, t.y - c.y) || 1;
+          c.x += (t.x - c.x) / d * 340 * dt; c.y += (t.y - c.y) / d * 340 * dt;
+          if (d < 22) { c.state = 'grab'; c.t = 0; }
+        } else if (c.state === 'grab') {
+          c.x = t.x; c.y = t.y - 10;
+          if (c.t > 0.7) { loseAlpaca(t, '🦅 Kondor!'); c.state = 'flee'; }
+        }
+      }
+    }
+    condors = condors.filter(c => c.state !== 'flee' || c.y - camY > -400);
+
+    // Partikel & Floater
+    parts = parts.filter(p => (p.life += dt) < p.max);
+    for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; }
+    floats = floats.filter(f => (f.life += dt) < 1.2);
+
+    if (alpakas.length === 0) gameOver();
+  }
+  function loseAlpaca(a, msg) {
+    a.lost = true;
+    poof(a.x, a.y, '#fff');
+    floats.push({ x: a.x, y: a.y - 24, t: msg, life: 0 });
   }
 
+  function gameOver() {
+    running = false; cancelAnimationFrame(raf);
+    const d = Math.floor(dist);
+    const best = +(localStorage.getItem(BEST_KEY) || 0);
+    if (d > best) localStorage.setItem(BEST_KEY, String(d));
+    bestEl.textContent = 'Best: ' + Math.max(best, d) + ' m';
+    ovText.textContent = 'Die Herde ist auseinandergerissen! Aber der Berg ruft weiter …';
+    ovScore.textContent = d + ' m · Best: ' + Math.max(best, d) + ' m';
+    startBtn.textContent = 'Nochmal';
+    overlay.classList.remove('hidden');
+  }
+
+  // ---------- Zeichnen ----------
   function draw() {
-    // Himmel/Berg
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#1e3a5f'); g.addColorStop(1, '#0f172a');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    // Schnee-Gipfel
-    ctx.fillStyle = 'rgba(226,232,240,.9)';
-    ctx.beginPath(); ctx.moveTo(W * 0.15, H * 0.25); ctx.lineTo(W * 0.3, H * 0.08); ctx.lineTo(W * 0.45, H * 0.25); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(W * 0.6, H * 0.3); ctx.lineTo(W * 0.78, H * 0.1); ctx.lineTo(W * 0.95, H * 0.3); ctx.closePath(); ctx.fill();
-    // Abgründe
-    for (const c of LEVELS[level].cliffs) {
-      ctx.fillStyle = '#450a0a';
+    // Himmel
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#aee0f9'); sky.addColorStop(0.55, '#d8f0fb'); sky.addColorStop(1, '#eaf7ee');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    // Berge (Parallax-Bänder oben)
+    const off1 = ((-camY * 0.12) % 1024 + 1024) % 1024;
+    ctx.drawImage(MTN_FAR, off1 - 1024, -40); ctx.drawImage(MTN_FAR, off1, -40);
+    const off2 = ((-camY * 0.3) % 1024 + 1024) % 1024;
+    ctx.drawImage(MTN_NEAR, off2 - 1024, 40 - 0); ctx.drawImage(MTN_NEAR, off2, 40);
+    // Wiese
+    const gr = ctx.createLinearGradient(0, 120, 0, H);
+    gr.addColorStop(0, '#9ed67a'); gr.addColorStop(1, '#6fbf5a');
+    ctx.fillStyle = gr; ctx.fillRect(0, 120, W, H - 120);
+    ctx.fillStyle = ctx.createPattern(dots, 'repeat'); ctx.fillRect(0, 120, W, H - 120);
+
+    // Schluchten
+    for (const r of ravines) {
+      const sy = r.y - camY;
+      if (sy < -220 || sy > H + 220) continue;
+      ctx.fillStyle = '#2b1a12';
       ctx.beginPath();
-      c.pts.forEach((p, i) => { const x = p[0] * W, y = p[1] * H; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+      r.pts.forEach((p, i) => { const x = p[0], y = p[1] - camY; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
       ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = 'rgba(248,113,113,.7)'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.stroke();
+      ctx.fillStyle = 'rgba(0,0,0,.35)';
+      ctx.beginPath(); ctx.ellipse(r.x, sy, r.r * 0.55, r.r * 0.4, 0, 0, 6.29); ctx.fill();
     }
-    // Ziel-Kreis
-    ctx.strokeStyle = gate?.open ? '#82efac' : '#a2b4ba'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(GOAL.x, GOAL.y, GOAL.r, 0, 6.29); ctx.stroke();
-    ctx.fillStyle = 'rgba(74,222,128,.15)'; ctx.fill();
-    ctx.font = '30px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(gate?.open ? '🏁' : '🔒', GOAL.x, GOAL.y);
-    // Tor
-    if (gate) {
-      ctx.fillStyle = gate.open ? 'rgba(74,222,128,.35)' : 'rgba(148,163,184,.5)';
-      ctx.fillRect(gate.x - gate.w / 2, gate.y - gate.h / 2, gate.w, gate.h);
-      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3;
-      ctx.strokeRect(gate.x - gate.w / 2, gate.y - gate.h / 2, gate.w, gate.h);
-      ctx.font = '22px serif'; ctx.fillText(gate.open ? '🚪' : '🔒', gate.x, gate.y - gate.h / 2 - 18);
+    // Kakteen
+    for (const c of cacti) {
+      const sy = c.y - camY;
+      if (sy < -80 || sy > H + 80) continue;
+      ctx.drawImage(SPR.cactus, c.x - 36, sy - 40, 72, 72);
     }
-    // Schlüssel
-    if (key && !key.got) { ctx.font = '30px serif'; ctx.fillText('🔑', key.x, key.y); }
-    // Alpakas
-    for (const a of alpacas) {
-      if (a.lost) continue;
-      ctx.save();
-      ctx.translate(a.x, a.y + Math.sin(a.wob) * 2);
-      ctx.rotate(a.vx * 0.06);
-      ctx.font = (a.saved ? '26px' : '30px') + ' serif';
-      ctx.globalAlpha = a.saved ? 0.55 : 1;
-      ctx.fillText('🦙', 0, 0);
-      ctx.restore();
+    // Welt-Grasbüschel (mitgescrollt)
+    ctx.strokeStyle = '#3e7d34'; ctx.lineWidth = 3;
+    for (let wy = Math.floor((camY - 100) / 90) * 90; wy < camY + H + 90; wy += 90) {
+      for (let wx = 20; wx < W; wx += 130) {
+        const sy = wy - camY;
+        ctx.beginPath(); ctx.moveTo(wx, sy); ctx.lineTo(wx - 4, sy - 9); ctx.moveTo(wx, sy); ctx.lineTo(wx + 1, sy - 10); ctx.moveTo(wx, sy); ctx.lineTo(wx + 5, sy - 8); ctx.stroke();
+      }
     }
-    // Finger-Markierung
-    if (finger) {
-      ctx.strokeStyle = 'rgba(251,191,36,.9)'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(finger.x, finger.y, 26, 0, 6.29); ctx.stroke();
-      ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.arc(finger.x, finger.y, 110, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+
+    // Entities sortiert nach screenY
+    const ents = [];
+    for (const a of alpakas) ents.push({ y: a.y - camY, k: 'a', o: a });
+    for (const p of pumas) ents.push({ y: p.y - camY, k: 'p', o: p });
+    ents.sort((x, y) => x.y - y.y);
+    for (const e of ents) {
+      const sy = e.y;
+      if (sy < -90 || sy > H + 90) continue;
+      if (e.k === 'a') {
+        const a = e.o;
+        const spr = a.stand ? SPR.alpaka[0] : SPR.alpaka[a.dir + 1];
+        ctx.drawImage(spr, a.x - 36, sy - 40, 72, 72);
+      } else {
+        ctx.drawImage(SPR.puma, e.o.x - 36, sy - 36, 72, 72);
+        if (e.o.state === 'grab') bang(e.o.x, sy - 44);
+      }
     }
+    // Hirte
+    ctx.drawImage(SPR.hirte, hirte.x - 36, hirte.y - 44, 72, 72);
+    // Kondore (oben, mit Schatten)
+    for (const c of condors) {
+      const sy = c.y - camY;
+      if (sy < -120 || sy > H + 120) continue;
+      ctx.fillStyle = 'rgba(0,0,0,.18)';
+      ctx.beginPath(); ctx.ellipse(c.x, sy + 34, 22, 7, 0, 0, 6.29); ctx.fill();
+      ctx.drawImage(SPR.condor, c.x - 36, sy - 36, 72, 72);
+      if (c.state === 'dive' || c.state === 'grab') bang(c.x, sy - 46);
+    }
+    // Partikel (Welt-Koords → screen)
+    for (const p of parts) {
+      ctx.globalAlpha = 1 - p.life / p.max;
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y - camY, 4, 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // Floater (Welt-Koords → screen)
+    ctx.font = '900 17px system-ui'; ctx.textAlign = 'center';
+    for (const f of floats) {
+      ctx.globalAlpha = 1 - f.life / 1.2;
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 4;
+      const fy = f.y - camY - f.life * 30;
+      ctx.strokeText(f.t, f.x, fy); ctx.fillText(f.t, f.x, fy);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function bang(x, y) {
+    ctx.font = '900 26px system-ui'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#ff4d4d'; ctx.strokeStyle = INK; ctx.lineWidth = 4;
+    ctx.strokeText('!', x, y); ctx.fillText('!', x, y);
   }
 
   function loop(now) {
     if (!running) return;
-    accumulator += Math.min(50, lastFrame ? now - lastFrame : 16.7);
-    lastFrame = now;
-    while (running && accumulator >= 1000 / 60) { update(); accumulator -= 1000 / 60; }
-    draw();
-    if (running) raf = requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    update(dt); draw();
+    raf = requestAnimationFrame(loop);
   }
 
-  function endScreen(title, text, btn) {
-    running = false; cancelAnimationFrame(raf);
-    overlay.classList.remove('hidden');
-    overlay.querySelector('.logo').textContent = title === 'Level geschafft!' ? '🎉' : '💀';
-    overlay.querySelector('h1').textContent = title;
-    ovText.innerHTML = text;
-    startBtn.textContent = btn;
-  }
-  function levelClear() {
-    nextLevel = (level + 1) % LEVELS.length;
-    if (level < 2) endScreen('Level geschafft!', 'Mindestens 6 Alpakas sind sicher im Ziel. Weiter zum nächsten Pass!', 'Level ' + (level + 2));
-    else endScreen('Geschafft!', 'Alle 3 Level gemeistert – die Herde ist über den Berg! 🏔️', 'Nochmal spielen');
-  }
-  function fail(msg) { nextLevel = level; endScreen('Verloren', msg, 'Level wiederholen'); }
-
-  startBtn.addEventListener('click', () => {
-    overlay.classList.add('hidden');
-    startLevel(nextLevel);
-  });
-
-  function setFinger(e) {
-    const r = cv.getBoundingClientRect();
-    finger = { x: e.clientX - r.left, y: e.clientY - r.top };
-  }
-  cv.addEventListener('pointerdown', e => {
-    if (!running || pointer !== null) return;
-    pointer = e.pointerId;
-    setFinger(e);
-    cv.setPointerCapture(pointer);
-  });
-  cv.addEventListener('pointermove', e => { if (e.pointerId === pointer) setFinger(e); });
-  function release(e) { if (e.pointerId === pointer) { pointer = null; finger = null; } }
-  for (const event of ['pointerup','pointercancel','lostpointercapture']) cv.addEventListener(event, release);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { pointer = null; finger = null; lastFrame = 0; } });
+  startBtn.addEventListener('click', start);
+  const b = localStorage.getItem(BEST_KEY);
+  bestEl.textContent = 'Best: ' + (b ? b + ' m' : '–');
+  // Startbild
+  draw();
 })();
 </script>
 </body>

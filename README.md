@@ -40,3 +40,15 @@ Den Inhalt von [`PROMPT.md`](PROMPT.md) in Claude, ChatGPT oder ein anderes Mode
 - Von Hand korrigiert: nein
 - Bester Prompt: PROMPT.md unverändert
 - Link: https://24times26.github.io/08-alpaka-treck/
+
+## V2 – Comic-Treck (aktuelles Design)
+
+Neues Spielprinzip gemäss Review-Feedback:
+
+- Kein Schlüssel/Tor mehr: Der Treck zieht **automatisch vorwärts**, der Bildschirm scrollt (Speed steigt, Level alle 300 m)
+- **Hirte + virtueller Joystick** (unten links) statt Finger; Alpakas scheuen vor dem Hirten zurück und lassen sich so steuern
+- **8 Richtungs-Sprites** pro Alpaka (vorgerendert, eine stehende Variante) je nach Gehrichtung; Alpakas wandern **durch die Seitenränder** (Wrap) und oben raus/unten wieder rein
+- Alpakas, die nicht weiterkommen (Kaktus-Kollision), **stehen** (Idle-Sprite)
+- Gefahren: **Schluchten** (fällt hinein = weg), **Kakteen** (Blocker), **Pumas** (jagen am Boden) und **Kondore** (kreisen, stossen herab) — per **Tap abwehren**, sonst schnappt sich einer ein Alpaka
+- **Verschneite Berge** als Parallax-Panorama, Comic-Look: dicke schwarze Outlines, Flat-Farben, Halbton-Punkte
+- Endlos-Lauf: Score = Distanz (m), Highscore lokal; Game over, wenn die Herde auf 0 ist
