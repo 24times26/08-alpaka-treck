@@ -81,3 +81,13 @@ Neues Spielprinzip gemäss Review-Feedback:
 - **Räuber schleppen weg:** Puma packt ein Alpaka und zieht es ins Gebüsch, Kondor fliegt mit ihm davon. Antippen während des Wegschleppens lässt los → 🎉 Gerettet! (über dem Abgrund fallen gelassen = Absturz)
 - **Detailliertere Welt:** Büsche mit Beeren, Steine, Steinmännchen, gelbe Wanderweg-Schilder, Edelweiss, viele Grasbüschel, Grasbüschel an den Kanten
 - Highscore neu (`alpakaTreckBestV5`), Game-over zeigt Anzahl Gerettete
+
+## V6 – Realistischere Tiere, Anden-Musik, Geräusche
+
+- **Alpakas** mit echten Proportionen: langer Hals, kleiner Kopf mit Schnauze, Bananen-Ohren mit farbigen Ohr-Quasten (statt Schal), Woll-Locken, dünne Beine mit Hufen; Seiten-, Rücken- und Frontansicht je nach Laufrichtung, 2 Lauf-Frames, eigenes Fress-Sprite; echte Fellfarben bis Schwarz
+- **Puma** lohfarben ohne Flecken, langer Schwanz mit dunkler Spitze, helle Schnauze, Bernstein-Augen, Lauf-Animation
+- **Andenkondor** von oben mit weissem Flügelband, gespreizten Handschwingen, weisser Halskrause und kahlem Kopf; dreht sich in Flugrichtung
+- **Musik:** eigene Huayno-Melodie in A-Moll-Pentatonik (Panflöte/Quena mit Anblasgeräusch und Vibrato, Charango-Schläge, Bombo, Bass, Berg-Echo), alles live per WebAudio, keine Dateien
+- **Geräusche:** Puma faucht, Kondor kreischt beim Herabstossen, Alpaka-Alarmruf, „Husch“-Wusch beim Abwehren, Fanfare beim Retten, traurige Flöte wenn eins weg ist, Pfeifen im Fall + **Platsch** im Abgrund, Level- und Game-over-Melodie
+- 🔊/🔇-Schalter oben rechts (wird gemerkt); Ton pausiert, wenn der Tab im Hintergrund ist
+- **Horizont-Sperre:** Alpakas bleiben mindestens ~70 px unter dem Horizont (weiche Bremse + harte Grenze), Sprints enden vorher
