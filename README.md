@@ -70,3 +70,14 @@ Neues Spielprinzip gemäss Review-Feedback:
 - **Gefahren fairer:** Pumas schleichen von der Seite an (⚠️-Hinweis am Rand), Kondore fliegen sichtbar an, kreisen, stossen dann herab.
 - **Optik/Emojis:** Sprites in doppelter Auflösung, Alpakas mit Hals, Schopf, Schnauze und Schal, verschiedene Fellfarben, Lauf-Wippen und Schatten; Hirte und Puma drehen sich in Laufrichtung. Emoji-Meldungen ohne schwarze Kontur, Puma = 🐾 (🐆 war Leopard), Schlucht = 🕳️, Kaktus = 🌵 Autsch.
 - **Robustheit:** localStorage abgesichert, `roundRect`-Fallback für ältere Safari, Safe-Area (Notch), Querformat-Layout im Startbildschirm.
+
+## V5 – Bergpfad mit Abgründen, eigensinnige Herde
+
+- **Hirten-Modus gestrichen:** nur noch Finger-Steuerung (Finger halten = scheuchen, Räuber antippen)
+- **Trampelpfad statt Strasse:** schmal, ausgefranste Ränder, Hufspuren, Kiesel, Gras auf dem Pfad
+- **Abgründe links und rechts:** Felskanten mit Felswand, tief unten Tal mit Bach und Wald (Parallaxe); die Schlucht-Löcher auf dem Weg sind weg. Kante rückt mit der Distanz näher an den Pfad.
+- **Absturz = roter Klecks** an der Felswand (💥 Abgestürzt!)
+- **Herde mit eigenem Kopf:** jedes Alpaka hat Tempo, Fresslust und Schlenker; manche bleiben stehen und fressen (🌿 mampf, eigenes Sprite mit Kopf unten), andere rennen voraus und sind dabei unvorsichtig an der Kante
+- **Räuber schleppen weg:** Puma packt ein Alpaka und zieht es ins Gebüsch, Kondor fliegt mit ihm davon. Antippen während des Wegschleppens lässt los → 🎉 Gerettet! (über dem Abgrund fallen gelassen = Absturz)
+- **Detailliertere Welt:** Büsche mit Beeren, Steine, Steinmännchen, gelbe Wanderweg-Schilder, Edelweiss, viele Grasbüschel, Grasbüschel an den Kanten
+- Highscore neu (`alpakaTreckBestV5`), Game-over zeigt Anzahl Gerettete
