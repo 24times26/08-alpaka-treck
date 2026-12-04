@@ -52,3 +52,10 @@ Neues Spielprinzip gemäss Review-Feedback:
 - Gefahren: **Schluchten** (fällt hinein = weg), **Kakteen** (Blocker), **Pumas** (jagen am Boden) und **Kondore** (kreisen, stossen herab) — per **Tap abwehren**, sonst schnappt sich einer ein Alpaka
 - **Verschneite Berge** als Parallax-Panorama, Comic-Look: dicke schwarze Outlines, Flat-Farben, Halbton-Punkte
 - Endlos-Lauf: Score = Distanz (m), Highscore lokal; Game over, wenn die Herde auf 0 ist
+
+## V3 – Hirte scheucht, langsamer Scroll, sichtbarer Weg
+
+- **Hirte verscheucht die Herde** wirklich: Flucht-Radius 135 px, Kraft stark erhöht, plus Panik-Stoss + Staubwolke wenn er nahe ist
+- **Langsamer Scroll:** Start 30 px/s, max 85 px/s (Hirte 300 px/s → man kann aufholen)
+- **Sichtbarer Track:** kurviger Weg (`trackX(y)`, biegt nach links/rechts), wird als Comic-Weg mit Kante, Mittelspur und Steinchen gezeichnet; Alpakas folgen dem Weg automatisch; Schluchten und Kakteen liegen teils direkt auf dem Weg → Herde drum herum scheuchen
+- **Optik verbessert:** wuschelige Alpaka-Sprites (Scallops, Ohren, Rouge, Schatten/Highlight) + farbiger Hals pro Tier, detaillierter Hirte (Hut mit Band, Poncho-Muster, Stock), Puma mit Flecken/Beinen/Schwanz, Kondor mit Federflügeln, Kaktus mit Rippen/Dornen/Blüte, Blumen, Steine, Grasbüschel, Sonne mit Strahlen, treibende Wolken, Berge mit Gratlinien, Schneekappen und Tannen
