@@ -59,3 +59,14 @@ Neues Spielprinzip gemäss Review-Feedback:
 - **Langsamer Scroll:** Start 30 px/s, max 85 px/s (Hirte 300 px/s → man kann aufholen)
 - **Sichtbarer Track:** kurviger Weg (`trackX(y)`, biegt nach links/rechts), wird als Comic-Weg mit Kante, Mittelspur und Steinchen gezeichnet; Alpakas folgen dem Weg automatisch; Schluchten und Kakteen liegen teils direkt auf dem Weg → Herde drum herum scheuchen
 - **Optik verbessert:** wuschelige Alpaka-Sprites (Scallops, Ohren, Rouge, Schatten/Highlight) + farbiger Hals pro Tier, detaillierter Hirte (Hut mit Band, Poncho-Muster, Stock), Puma mit Flecken/Beinen/Schwanz, Kondor mit Federflügeln, Kaktus mit Rippen/Dornen/Blüte, Blumen, Steine, Grasbüschel, Sonne mit Strahlen, treibende Wolken, Berge mit Gratlinien, Schneekappen und Tannen
+
+## V4 – Horizont, zwei Modi, bessere Steuerung
+
+- **Landschaft repariert:** Fester Horizont (≈20 % der Höhe) mit Himmel, Sonne, Wolken und Bergen oben; Weg, Schluchten, Kakteen und Tiere werden nur noch auf der Wiese gezeichnet und verschwinden im Dunst hinter der Kuppe statt in den Himmel zu laufen. Berge verschieben sich leicht mit der Wegkurve.
+- **Zwei Modi** mit eigenem Highscore: 🧑‍🌾 *Mit Hirte* (Joystick, Hirte scheucht die Herde und rempelt Puma/Kondor weg) und ☝️ *Ohne Hirte* (Finger halten = Herde direkt scheuchen, wie im ursprünglichen MVP).
+- **Bugfix Hirte:** Hirte (Bildschirm-Koordinaten) und Alpakas (Welt-Koordinaten) wurden gemischt → nach ein paar Sekunden hatte der Hirte keine Wirkung mehr. Jetzt korrekt umgerechnet.
+- **Bugfix 120 Hz:** Dämpfung war pro Frame → auf ProMotion-iPhones lief die Herde halb so schnell. Jetzt zeitbasiert.
+- **Steuerung:** Schwebender Joystick (irgendwo ziehen), Totzone, Stick wandert mit; Tastatur (Pfeile/WASD); Räuber antippen mit grosszügiger Trefferzone; sichtbarer Scheuch-Radius; kein Seiten-Wrap mehr; Nachzügler holen auf, wer ganz zurückfällt, ist weg.
+- **Gefahren fairer:** Pumas schleichen von der Seite an (⚠️-Hinweis am Rand), Kondore fliegen sichtbar an, kreisen, stossen dann herab.
+- **Optik/Emojis:** Sprites in doppelter Auflösung, Alpakas mit Hals, Schopf, Schnauze und Schal, verschiedene Fellfarben, Lauf-Wippen und Schatten; Hirte und Puma drehen sich in Laufrichtung. Emoji-Meldungen ohne schwarze Kontur, Puma = 🐾 (🐆 war Leopard), Schlucht = 🕳️, Kaktus = 🌵 Autsch.
+- **Robustheit:** localStorage abgesichert, `roundRect`-Fallback für ältere Safari, Safe-Area (Notch), Querformat-Layout im Startbildschirm.
