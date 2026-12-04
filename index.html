@@ -286,10 +286,11 @@
   const onGround = (x, y, m) => x > edgeL(y) + (m || 0) && x < edgeR(y) - (m || 0);
 
   // ---------- Sprites ----------
-  function makeSprite(size, draw) {
-    const c = document.createElement('canvas'); c.width = c.height = size * SS;
+  function makeSprite(size, draw, ss) {
+    const k = ss || SS;
+    const c = document.createElement('canvas'); c.width = c.height = Math.round(size * k);
     const g = c.getContext('2d');
-    g.scale(SS, SS); g.lineJoin = 'round'; g.lineCap = 'round';
+    g.scale(k, k); g.lineJoin = 'round'; g.lineCap = 'round';
     draw(g);
     return c;
   }
@@ -357,8 +358,8 @@
     g.fillStyle = INK; g.beginPath(); g.ellipse(12.1, 1.8, 1.4, 1, 0.3, 0, 6.29); g.fill();
     ink(g, 1.4); g.beginPath(); g.moveTo(12, 4.8); g.quadraticCurveTo(10.2, 6.5, 8.2, 5.8); g.stroke();
   }
-  function legSide(g, x, yt, sw, col) {
-    const xb = x + sw, yb = 79;
+  function legSide(g, x, yt, sw, col, lift) {
+    const xb = x + sw, yb = 79 - (lift || 0);
     ink(g, 7); g.beginPath(); g.moveTo(x, yt); g.lineTo(xb, yb); g.stroke();
     g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.moveTo(x, yt); g.lineTo(xb, yb); g.stroke();
     g.fillStyle = '#3b2f26'; g.beginPath(); g.ellipse(xb + 1.5, yb + 0.8, 3.4, 1.8, 0, 0, 6.29); g.fill();
@@ -375,44 +376,50 @@
     g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(cx - rx * 0.25, cy - ry * 0.55, rx * 0.45, ry * 0.22, -0.15, 0, 6.29); g.fill();
     curls(g, cx, cy, rx, ry, D, seed);
   }
+  // Gang in 4 Phasen; Kameliden gehen im Passgang (beide Beine einer Seite zusammen)
   function alpacaSide(F, tas, frame, graze, seed) {
     return makeSprite(96, g => {
       const D = shadeHex(F, 0.78), M = shadeHex(F, 0.82);
-      const sw = graze ? 0 : (frame ? 5 : -5);
-      legSide(g, 33, 58, -sw, D); legSide(g, 57, 58, sw, D);
+      const ph = frame * Math.PI / 2;
+      const swN = graze ? 0 : Math.sin(ph) * 7, swF = graze ? 0 : -swN;
+      const lfN = graze ? 0 : Math.max(0, Math.cos(ph)) * 4, lfF = graze ? 0 : Math.max(0, -Math.cos(ph)) * 4;
+      legSide(g, 33, 58, swF, D, lfF); legSide(g, 57, 58, swF, D, lfF);
       fluff(g, 20, 45, 5.5, 4.5, F, 7, 2.5);
-      bodyWool(g, 44, 50, 23, 14, F, D, seed);
-      legSide(g, 29, 59, sw, F); legSide(g, 59, 59, -sw, F);
+      bodyWool(g, 44, 50 - (frame % 2) * 0.8, 23, 14, F, D, seed);
+      legSide(g, 29, 59, swN, F, lfN); legSide(g, 59, 59, swN, F, lfN);
       if (!graze) {
-        neck(g, 58, 45, 65, 22, F, 1);
-        g.save(); g.translate(67, 17); headSide(g, F, M, D, tas, false); g.restore();
+        const nod = graze ? 0 : Math.sin(ph * 2) * 0.8;
+        neck(g, 58, 45, 65, 22 + nod, F, 1);
+        g.save(); g.translate(67, 17 + nod); headSide(g, F, M, D, tas, false); g.restore();
       } else {
         neck(g, 60, 47, 72, 65, F, 1);
         g.strokeStyle = '#3e7d34'; g.lineWidth = 2.4;
         for (const d of [-4, 0, 4, 8]) { g.beginPath(); g.moveTo(80 + d, 82); g.lineTo(79 + d * 1.3, 72); g.stroke(); }
         g.save(); g.translate(74, 68); g.rotate(1.05); headSide(g, F, M, D, tas, true); g.restore();
       }
-    });
+    }, 1.75);
   }
   function alpacaRear(F, tas, frame, seed) {
     return makeSprite(96, g => {
       const D = shadeHex(F, 0.78);
-      legV(g, 41, 60, 74, D, frame ? 2.5 : 0); legV(g, 55, 60, 74, D, frame ? 0 : 2.5);
+      const ph = frame * Math.PI / 2, lL = Math.max(0, Math.cos(ph)) * 4, lR = Math.max(0, -Math.cos(ph)) * 4;
+      legV(g, 41, 60, 74, D, lL); legV(g, 55, 60, 74, D, lR);
       neck(g, 48, 47, 48, 25, F, 0);
       ear(g, 44, 13, 40.5, 2, F); ear(g, 52, 13, 55.5, 2, F);
       ink(g, 3.5); g.fillStyle = F; g.beginPath(); g.ellipse(48, 18, 7.5, 7, 0, 0, 6.29); g.fill(); g.stroke();
       fluff(g, 48, 12.5, 6, 3.6, F, 8, 1.8, 1.25);
       tassel(g, 42.6, 8.5, tas); tassel(g, 53.4, 8.5, tas);
       bodyWool(g, 48, 55, 19, 15, F, D, seed);
-      legV(g, 40, 64, 80, F, frame ? 0 : 3); legV(g, 56, 64, 80, F, frame ? 3 : 0);
-    });
+      legV(g, 40, 64, 80, F, lL); legV(g, 56, 64, 80, F, lR);
+    }, 1.75);
   }
-  function alpacaFront(F, tas, seed) {
+  function alpacaFront(F, tas, seed, frame) {
     return makeSprite(96, g => {
       const D = shadeHex(F, 0.78), M = shadeHex(F, 0.82);
-      legV(g, 42, 62, 75, D, 0); legV(g, 54, 62, 75, D, 0);
+      const ph = (frame || 0) * Math.PI / 2, lL = frame === undefined ? 0 : Math.max(0, Math.cos(ph)) * 4, lR = frame === undefined ? 0 : Math.max(0, -Math.cos(ph)) * 4;
+      legV(g, 42, 62, 75, D, lL); legV(g, 54, 62, 75, D, lR);
       bodyWool(g, 48, 55, 19, 15, F, D, seed);
-      legV(g, 41, 64, 80, F, 0); legV(g, 55, 64, 80, F, 0);
+      legV(g, 41, 64, 80, F, lL); legV(g, 55, 64, 80, F, lR);
       neck(g, 48, 50, 48, 27, F, 0);
       ear(g, 44, 14, 40, 3, F); ear(g, 52, 14, 56, 3, F);
       ink(g, 5.5);
@@ -430,7 +437,7 @@
         g.fillStyle = INK; g.beginPath(); g.ellipse(48 + s * 1.5, 26.3, 0.9, 0.7, 0, 0, 6.29); g.fill();
       }
       ink(g, 1.3); g.beginPath(); g.moveTo(46, 28.6); g.quadraticCurveTo(48, 29.8, 50, 28.6); g.stroke();
-    });
+    }, 1.75);
   }
 
   // ---- Puma: lohfarben ohne Flecken, langer Schwanz mit dunkler Spitze, helle Schnauze ----
@@ -654,8 +661,9 @@
   const TASSEL = ['#e2425b', '#3b7dd9', '#2fa860', '#f2a400', '#9b4fd9', '#11a3b3', '#f25c9a', '#7cb82f', '#ff6a2b', '#e2425b'];
   const SPR = {
     alpaka: FLEECE.map((f, i) => ({
-      side: [alpacaSide(f, TASSEL[i], 0, false, i + 1), alpacaSide(f, TASSEL[i], 1, false, i + 1)],
-      rear: [alpacaRear(f, TASSEL[i], 0, i + 1), alpacaRear(f, TASSEL[i], 1, i + 1)],
+      side: [0, 1, 2, 3].map(k => alpacaSide(f, TASSEL[i], k, false, i + 1)),
+      rear: [0, 1, 2, 3].map(k => alpacaRear(f, TASSEL[i], k, i + 1)),
+      walkFront: [0, 1, 2, 3].map(k => alpacaFront(f, TASSEL[i], i + 1, k)),
       front: alpacaFront(f, TASSEL[i], i + 1),
       graze: alpacaSide(f, TASSEL[i], 0, true, i + 1),
     })),
@@ -669,10 +677,10 @@
     const sp = Math.hypot(a.vx, a.vy) || 1;
     if (Math.abs(a.vx) > 0.55 * sp) a.view = 'side';
     else if (Math.abs(a.vx) < 0.35 * sp) a.view = a.vy < 0 ? 'rear' : 'front';
-    const fr = Math.floor(T * (a.mode === 'dash' ? 12 : 7) + a.ph * 3) & 1;
+    const fr = Math.floor(a.gait * 4) & 3;
     if (a.view === 'side') { a.flip = a.vx < 0; return [S.side[fr], a.flip]; }
     if (a.view === 'rear') return [S.rear[fr], false];
-    return [S.front, false];
+    return [S.walkFront[fr], false];
   }
 
   // ---------- Layout ----------
@@ -743,7 +751,7 @@
       const wy = HZ + (H - HZ) * 0.45 + i * 13;
       alpakas.push({
         i, x: trackX(wy) + (Math.random() - 0.5) * 70, y: wy, vx: 0, vy: 0, stand: true, scareT: 0, bumpT: 0,
-        ph: Math.random() * 6, mode: 'walk', mt: 0, view: 'rear', flip: Math.random() < 0.5,
+        ph: Math.random() * 6, gait: Math.random(), mode: 'walk', mt: 0, view: 'rear', flip: Math.random() < 0.5,
         pace: 0.8 + Math.random() * 0.45, wf: 0.4 + Math.random() * 0.6, greed: 0.5 + Math.random(), dashX: 0, taken: false,
       });
     }
@@ -867,14 +875,17 @@
       if (a.mode === 'dash' && sy < TOP + 60) a.mode = 'walk';
       if (a.mode !== 'walk' && a.mt <= 0) a.mode = 'walk';
 
+      let fear = 0;
+      if (scare) { const d = Math.hypot(a.x - scare.x, a.y - scare.y); if (d < scare.r) fear = (scare.r - d) / scare.r; }
+      const drive = 1 - Math.min(1, fear * 1.8); // wer Angst hat, vergisst das Vorwärtslaufen
       let ax = 0, ay = 0;
       if (a.mode === 'walk') {
-        ay = -speed * 0.11 * a.pace;
-        ax += (trackX(a.y) - a.x) * 0.0045;
+        ay = -speed * 0.11 * a.pace * drive;
+        ax += (trackX(a.y) - a.x) * 0.0045 * drive;
         ax += Math.sin(T * a.wf + a.ph) * 0.9;
         ax += (hx - a.x) * 0.0012; ay += (hy - a.y) * 0.0012;
       } else if (a.mode === 'dash') {
-        ay = -speed * 0.2 - 1.5; ax += a.dashX * 2.4;
+        ay = (-speed * 0.2 - 1.5) * drive; ax += a.dashX * 2.4 * drive;
       }
       for (const b of alpakas) {
         if (b === a || b.taken) continue;
@@ -885,7 +896,7 @@
         const d = Math.hypot(a.x - scare.x, a.y - scare.y);
         if (d < scare.r && d > 0.01) {
           const f = (scare.r - d) / scare.r;
-          ax += (a.x - scare.x) / d * f * 4.2; ay += (a.y - scare.y) / d * f * 4.2;
+          ax += (a.x - scare.x) / d * f * 4.6; ay += (a.y - scare.y) / d * f * 4.6;
           if (a.mode === 'graze') a.mode = 'walk';
           if (d < 58 && a.scareT <= 0) { a.scareT = 0.8; poof(a.x, a.y + 10, '#e8dcc4'); say(a.x, a.y - 30, '💨', ''); }
         }
@@ -919,7 +930,9 @@
       if (a.y - camY > H + 40) { lose(a, '😢', 'Zurückgeblieben!'); continue; }
       if (a.x < edgeL(a.y) - 3) { fall(a, -1); continue; }
       if (a.x > edgeR(a.y) + 3) { fall(a, 1); continue; }
-      a.stand = Math.hypot(a.vx, a.vy) < 12;
+      const v = Math.hypot(a.vx, a.vy);
+      a.stand = v < 12;
+      a.gait += v * dt / 26;
     }
     alpakas = alpakas.filter(a => !a.taken);
 
@@ -1197,7 +1210,7 @@
       }
       if (e.k === 'a') {
         const [img, flip] = alpacaImg(o);
-        const bob = o.mode === 'graze' ? Math.sin(T * 7 + o.ph) * 0.8 : o.stand ? 0 : -Math.abs(Math.sin(T * (o.mode === 'dash' ? 24 : 14) + o.ph)) * 1.6;
+        const bob = o.mode === 'graze' ? Math.sin(T * 7 + o.ph) * 0.8 : o.stand ? 0 : -Math.abs(Math.sin(o.gait * Math.PI * 2)) * 1.4;
         ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.beginPath(); ctx.ellipse(o.x, oy + 20, 20, 5.5, 0, 0, 6.29); ctx.fill();
         blitAlpaca(img, flip, o.x, oy + bob, 1, 0);
       } else {

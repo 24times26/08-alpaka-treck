@@ -91,3 +91,9 @@ Neues Spielprinzip gemäss Review-Feedback:
 - **Geräusche:** Puma faucht, Kondor kreischt beim Herabstossen, Alpaka-Alarmruf, „Husch“-Wusch beim Abwehren, Fanfare beim Retten, traurige Flöte wenn eins weg ist, Pfeifen im Fall + **Platsch** im Abgrund, Level- und Game-over-Melodie
 - 🔊/🔇-Schalter oben rechts (wird gemerkt); Ton pausiert, wenn der Tab im Hintergrund ist
 - **Horizont-Sperre:** Alpakas bleiben mindestens ~70 px unter dem Horizont (weiche Bremse + harte Grenze), Sprints enden vorher
+
+## V7 – Laufanimation & rückwärts scheuchen
+
+- Alpakas laufen mit echtem 4-Phasen-Gang (Passgang wie bei Kameliden, Kopf nickt mit); die Schrittfrequenz hängt an der tatsächlichen Geschwindigkeit → kein Gleiten mehr nach links/rechts
+- Laufen sie zum Spieler hin (rückwärts), gibt es eigene Lauf-Frames von vorne
+- Angst schlägt Vorwärtsdrang: Finger vor der Herde scheucht sie jetzt auch zurück
